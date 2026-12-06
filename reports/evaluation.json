@@ -1,0 +1,101 @@
+{
+  "model_version": "logistic_regression-v2",
+  "development_cv": [
+    {
+      "model": "logistic_regression",
+      "fold": 1,
+      "ap": 0.9102303129616094,
+      "precision_1": 0.3993808049535604,
+      "recall_1": 0.9416058394160584,
+      "threshold": 0.5,
+      "true_positive": 129,
+      "false_positive": 194,
+      "false_negative": 8,
+      "true_negative": 3740,
+      "fit_seconds": 0.6634022920043208,
+      "positive_weight_ratio": 20.38659793814433
+    },
+    {
+      "model": "logistic_regression",
+      "fold": 2,
+      "ap": 0.9263818664566374,
+      "precision_1": 0.6319444444444444,
+      "recall_1": 0.9333333333333333,
+      "threshold": 0.5,
+      "true_positive": 182,
+      "false_positive": 106,
+      "false_negative": 13,
+      "true_negative": 3847,
+      "fit_seconds": 0.6536484590033069,
+      "positive_weight_ratio": 23.912121212121214
+    },
+    {
+      "model": "logistic_regression",
+      "fold": 3,
+      "ap": 0.8792757341207753,
+      "precision_1": 0.5844594594594594,
+      "recall_1": 0.8963730569948186,
+      "threshold": 0.5,
+      "true_positive": 173,
+      "false_positive": 123,
+      "false_negative": 20,
+      "true_negative": 3834,
+      "fit_seconds": 0.6259182920039166,
+      "positive_weight_ratio": 23.75602409638554
+    },
+    {
+      "model": "xgboost",
+      "fold": 1,
+      "ap": 0.3911093801611931,
+      "precision_1": 0.4181184668989547,
+      "recall_1": 0.8759124087591241,
+      "threshold": 0.5,
+      "true_positive": 120,
+      "false_positive": 167,
+      "false_negative": 17,
+      "true_negative": 3767,
+      "fit_seconds": 0.8466579169908073,
+      "positive_weight_ratio": 20.38659793814433
+    },
+    {
+      "model": "xgboost",
+      "fold": 2,
+      "ap": 0.7370333286228039,
+      "precision_1": 0.8085106382978723,
+      "recall_1": 0.5846153846153846,
+      "threshold": 0.5,
+      "true_positive": 114,
+      "false_positive": 27,
+      "false_negative": 81,
+      "true_negative": 3926,
+      "fit_seconds": 0.8603285409917589,
+      "positive_weight_ratio": 23.912121212121214
+    },
+    {
+      "model": "xgboost",
+      "fold": 3,
+      "ap": 0.6521866987518499,
+      "precision_1": 0.8210526315789474,
+      "recall_1": 0.40414507772020725,
+      "threshold": 0.5,
+      "true_positive": 78,
+      "false_positive": 17,
+      "false_negative": 115,
+      "true_negative": 3940,
+      "fit_seconds": 0.8443927080079447,
+      "positive_weight_ratio": 23.75602409638554
+    }
+  ],
+  "selected_development_mean_ap": 0.9052959711796741,
+  "internal_test_before_full_refit": {
+    "ap": 0.886278503031406,
+    "precision_1": 0.5044642857142857,
+    "recall_1": 0.9338842975206612,
+    "threshold": 0.5,
+    "true_positive": 113,
+    "false_positive": 111,
+    "false_negative": 8,
+    "true_negative": 2767
+  },
+  "holdout_limitation": "Full-dataset EDA preceded the creation of this holdout. The holdout has also been evaluated for earlier configurations."
+}
