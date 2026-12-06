@@ -1,0 +1,14 @@
+# Optional isolated protocol validation when normal container startup is unavailable.
+# Does not validate Compose networking, volume mounts or resource quotas.
+ARG APP_IMAGE=session-scoring:local
+FROM ${APP_IMAGE} AS application
+FROM rabbitmq:4.2.1-alpine@sha256:3b083ad0dce914e61c0b1984bf18a4f805fd1bf1206aac209e3ea48ce725549e AS integration
+COPY --from=application / /opt/application/
+COPY config/rabbitmq.conf /etc/rabbitmq/rabbitmq.conf
+ENV MQ_PORT=5672 MQ_MEMORY_WATERMARK=512MiB MQ_HOST=127.0.0.1 MQ_USER=guest MQ_PASSWORD=guest SESSION_SCORING_ROOT=/app INTEGRATION_TESTS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+S 2:2 +SDcpu 1 +SDio 1"
+RUN rabbitmq-server >/tmp/rabbit.log 2>&1 & for i in $(seq 1 60); do rabbitmq-diagnostics -q ping >/dev/null 2>&1 && break; sleep 1; done; rabbitmq-diagnostics -q ping || { cat /tmp/rabbit.log; exit 1; }; chroot /opt/application /bin/sh -c 'cd /app && python -B -m session_scoring.cli test && python -B tests/run_baseline.py --run-id full-immediate && python -B tests/run_baseline.py --run-id load-10 --mode fixed --rate 10 --records 500 && python -B tests/run_baseline.py --run-id load-50 --mode fixed --rate 50 --records 500 && python -B tests/run_baseline.py --run-id load-100 --mode fixed --rate 100 --records 500'
+
+RUN rabbitmq-server >/tmp/rabbit-restart.log 2>&1 & for i in $(seq 1 60); do rabbitmq-diagnostics -q ping >/dev/null 2>&1 && break; sleep 1; done; rabbitmq-diagnostics -q ping || { cat /tmp/rabbit-restart.log; exit 1; }; chroot /opt/application /bin/sh -c 'cd /app && python -B tests/run_baseline.py --run-id broker-restart --mode fixed --rate 100' & baseline=$!; sleep 12; rabbitmqctl stop_app; sleep 2; rabbitmqctl start_app; wait $baseline
+
+FROM scratch AS results
+COPY --from=integration /opt/application/app/outputs/validation/ /

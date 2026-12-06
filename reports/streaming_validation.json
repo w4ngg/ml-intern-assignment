@@ -1,0 +1,857 @@
+{
+  "validated_on": "2026-12-06",
+  "scope": "Real RabbitMQ and application subprocesses in isolated BuildKit RUN; not a Compose deployment acceptance test.",
+  "compose_acceptance": "Unverified: fresh normal containers stuck in Created on this Docker Desktop host.",
+  "resource_quota_applied": false,
+  "unit_regression_tests": 20,
+  "integration_tests": 8,
+  "platform_test_results": {
+    "arm64": {
+      "passed": 28,
+      "seconds": 35.487
+    },
+    "amd64_emulated": {
+      "passed": 28,
+      "seconds": 160.857
+    }
+  },
+  "maximum_offline_score_difference": {
+    "full-immediate": 5.551115123125783e-16,
+    "broker-restart": 5.551115123125783e-16,
+    "amd64-small": 3.3306690738754696e-16
+  },
+  "image_indexes": {
+    "arm64_app": "sha256:ef7613b9c416b0e5b33160578841247cf49df5fb565479ed22b57c6ee64e4a0e",
+    "amd64_app": "sha256:c85873eeb348898f1340fcbd015b305ff1711430062fc5d0cbd300beee8ceee9"
+  },
+  "runs": {
+    "full-immediate": {
+      "report": {
+        "run_id": "full-immediate",
+        "producer_complete": true,
+        "checkpoint": 4430,
+        "total": 4430,
+        "pending": 0,
+        "scored": 4422,
+        "scored_degraded": 8,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "immediate",
+            "queue_bytes": 67108864,
+            "rate": 100.0,
+            "speed": 10000.0
+          },
+          "run_id": "full-immediate",
+          "schema_version": 1,
+          "source_sha256": "3174f7b50fad612fbb3a52da7bb48f5746154d9fd6e123631cda5b2e6f221483",
+          "total_records": 4430
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 4380,
+            "p50": 0.08335449092555791,
+            "p95": 0.274673271633219,
+            "p99": 0.37591831991449004
+          },
+          "feature_transform_ms": {
+            "samples": 4380,
+            "p50": 5.089854501420632,
+            "p95": 6.425786043109841,
+            "p99": 7.802509495522827
+          },
+          "predict_ms": {
+            "samples": 4380,
+            "p50": 0.11433300096541643,
+            "p95": 0.15054820687510076,
+            "p99": 0.2039225795306266
+          },
+          "persist_ms": {
+            "samples": 4380,
+            "p50": 1.1234374978812411,
+            "p95": 2.058960389695131,
+            "p99": 3.1146706713479957
+          },
+          "worker_ms": {
+            "samples": 4380,
+            "p50": 6.514916516607627,
+            "p95": 8.687754494894762,
+            "p99": 10.898201247036923
+          },
+          "end_to_end_ms": {
+            "samples": 4380,
+            "p50": 13369.59,
+            "p95": 24777.210850000007,
+            "p99": 25821.664819999998
+          },
+          "delivery_delay_ms": {
+            "samples": 4380,
+            "p50": 13362.9235,
+            "p95": 24769.34155,
+            "p99": 25813.867140000002
+          },
+          "publish_confirm_ms": {
+            "samples": 4430,
+            "p50": 2.323812514077872,
+            "p95": 4.063366715854501,
+            "p99": 5.516818717005663
+          },
+          "producer_checkpoint_ms": {
+            "samples": 4430,
+            "p50": 0.9261035011149943,
+            "p95": 1.8104642571415759,
+            "p99": 2.5613493102719085
+          },
+          "replay_lag_ms": {
+            "samples": 4430,
+            "p50": 3030.7913970027585,
+            "p95": 5509.843170914974,
+            "p99": 5715.2705714982585
+          }
+        },
+        "measured_scoring_attempts": 4430,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 4430,
+        "duplicate_deliveries_with_telemetry": 0,
+        "retry_events_with_telemetry": 0,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": null,
+        "admitted_rate": 767.7949034363588,
+        "processed_rate": 139.16446909320496,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+        "architecture": "aarch64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 4109,
+          "duplicates": 0,
+          "queue_ready": 311,
+          "heartbeat_at": "2026-12-06T09:35:55.586433+00:00",
+          "heartbeat_epoch": 1796549755.5864353,
+          "pid": 277,
+          "peak_ram_mib": 158.1875,
+          "cpu_seconds": 26.491431000000002
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    },
+    "load-10": {
+      "report": {
+        "run_id": "load-10",
+        "producer_complete": true,
+        "checkpoint": 500,
+        "total": 500,
+        "pending": 0,
+        "scored": 500,
+        "scored_degraded": 0,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "fixed",
+            "queue_bytes": 67108864,
+            "rate": 10.0,
+            "speed": 10000.0
+          },
+          "run_id": "load-10",
+          "schema_version": 1,
+          "source_sha256": "62f4044b228bc58f7c8f8252ee726dbcb31da17fe03bf75335c31f33ce93283b",
+          "total_records": 500
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 450,
+            "p50": 0.12872900697402656,
+            "p95": 0.35421455395407964,
+            "p99": 0.4166378342779352
+          },
+          "feature_transform_ms": {
+            "samples": 450,
+            "p50": 6.0111874918220565,
+            "p95": 15.586566142155787,
+            "p99": 17.416564991581254
+          },
+          "predict_ms": {
+            "samples": 450,
+            "p50": 0.13291649520397186,
+            "p95": 0.32075191265903413,
+            "p99": 0.44620516011491407
+          },
+          "persist_ms": {
+            "samples": 450,
+            "p50": 1.3265210000099614,
+            "p95": 3.0408626626012842,
+            "p99": 6.237071002251457
+          },
+          "worker_ms": {
+            "samples": 450,
+            "p50": 7.745292008621618,
+            "p95": 18.97679185931338,
+            "p99": 21.386452151637055
+          },
+          "end_to_end_ms": {
+            "samples": 450,
+            "p50": 8.761,
+            "p95": 21.8478,
+            "p99": 24.171219999999998
+          },
+          "delivery_delay_ms": {
+            "samples": 450,
+            "p50": 0.9039999999999999,
+            "p95": 2.7136999999999976,
+            "p99": 3.1379099999999998
+          },
+          "publish_confirm_ms": {
+            "samples": 500,
+            "p50": 1.0612914920784533,
+            "p95": 2.456429510493762,
+            "p99": 3.017070572532247
+          },
+          "producer_checkpoint_ms": {
+            "samples": 500,
+            "p50": 1.7232920072274283,
+            "p95": 4.130631906446065,
+            "p99": 7.406793680856917
+          },
+          "replay_lag_ms": {
+            "samples": 500,
+            "p50": 3.2009465066948906,
+            "p95": 11.582501673547085,
+            "p99": 12.053579899657048
+          }
+        },
+        "measured_scoring_attempts": 500,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 500,
+        "duplicate_deliveries_with_telemetry": 0,
+        "retry_events_with_telemetry": 0,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": 10.0,
+        "admitted_rate": 10.01793551066216,
+        "processed_rate": 10.017903195158132,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+        "architecture": "aarch64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 497,
+          "duplicates": 0,
+          "queue_ready": 0,
+          "heartbeat_at": "2026-12-06T09:36:55.448282+00:00",
+          "heartbeat_epoch": 1796549815.4482875,
+          "pid": 287,
+          "peak_ram_mib": 156.90625,
+          "cpu_seconds": 5.191014
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    },
+    "load-50": {
+      "report": {
+        "run_id": "load-50",
+        "producer_complete": true,
+        "checkpoint": 500,
+        "total": 500,
+        "pending": 0,
+        "scored": 500,
+        "scored_degraded": 0,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "fixed",
+            "queue_bytes": 67108864,
+            "rate": 50.0,
+            "speed": 10000.0
+          },
+          "run_id": "load-50",
+          "schema_version": 1,
+          "source_sha256": "62f4044b228bc58f7c8f8252ee726dbcb31da17fe03bf75335c31f33ce93283b",
+          "total_records": 500
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 450,
+            "p50": 0.09677100752014667,
+            "p95": 0.18975190469063816,
+            "p99": 0.2873205684591084
+          },
+          "feature_transform_ms": {
+            "samples": 450,
+            "p50": 5.987082986393943,
+            "p95": 8.599122559826354,
+            "p99": 10.97257090732455
+          },
+          "predict_ms": {
+            "samples": 450,
+            "p50": 0.1328744983766228,
+            "p95": 0.18386235460638994,
+            "p99": 0.2698918312671594
+          },
+          "persist_ms": {
+            "samples": 450,
+            "p50": 1.1780415079556406,
+            "p95": 2.13532660563942,
+            "p99": 3.147183491382747
+          },
+          "worker_ms": {
+            "samples": 450,
+            "p50": 7.4518124893074855,
+            "p95": 11.148660047911106,
+            "p99": 14.07247633527731
+          },
+          "end_to_end_ms": {
+            "samples": 450,
+            "p50": 8.202,
+            "p95": 12.4131,
+            "p99": 19.57426999999998
+          },
+          "delivery_delay_ms": {
+            "samples": 450,
+            "p50": 0.6679999999999999,
+            "p95": 1.2258499999999997,
+            "p99": 1.9616799999999992
+          },
+          "publish_confirm_ms": {
+            "samples": 500,
+            "p50": 0.7130619924282655,
+            "p95": 1.346302100864704,
+            "p99": 2.043256342294625
+          },
+          "producer_checkpoint_ms": {
+            "samples": 500,
+            "p50": 1.0878960019908845,
+            "p95": 2.0414163518580604,
+            "p99": 3.534001667576374
+          },
+          "replay_lag_ms": {
+            "samples": 500,
+            "p50": 2.7175655122846365,
+            "p95": 7.815111087984399,
+            "p99": 9.634677989815827
+          }
+        },
+        "measured_scoring_attempts": 500,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 500,
+        "duplicate_deliveries_with_telemetry": 0,
+        "retry_events_with_telemetry": 0,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": 50.0,
+        "admitted_rate": 50.05897447783233,
+        "processed_rate": 49.99219121973148,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+        "architecture": "aarch64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 482,
+          "duplicates": 0,
+          "queue_ready": 0,
+          "heartbeat_at": "2026-12-06T09:37:12.778249+00:00",
+          "heartbeat_epoch": 1796549832.7782629,
+          "pid": 299,
+          "peak_ram_mib": 157.3515625,
+          "cpu_seconds": 4.3873310000000005
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    },
+    "load-100": {
+      "report": {
+        "run_id": "load-100",
+        "producer_complete": true,
+        "checkpoint": 500,
+        "total": 500,
+        "pending": 0,
+        "scored": 500,
+        "scored_degraded": 0,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "fixed",
+            "queue_bytes": 67108864,
+            "rate": 100.0,
+            "speed": 10000.0
+          },
+          "run_id": "load-100",
+          "schema_version": 1,
+          "source_sha256": "62f4044b228bc58f7c8f8252ee726dbcb31da17fe03bf75335c31f33ce93283b",
+          "total_records": 500
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 450,
+            "p50": 0.09183300426229835,
+            "p95": 0.18231004214612742,
+            "p99": 0.4210055820294655
+          },
+          "feature_transform_ms": {
+            "samples": 450,
+            "p50": 6.466311999247409,
+            "p95": 9.062127310608043,
+            "p99": 9.97222150035668
+          },
+          "predict_ms": {
+            "samples": 450,
+            "p50": 0.14412500604521483,
+            "p95": 0.20187921036267653,
+            "p99": 0.2653539009043015
+          },
+          "persist_ms": {
+            "samples": 450,
+            "p50": 1.197041492559947,
+            "p95": 2.368185593513771,
+            "p99": 3.624762159888631
+          },
+          "worker_ms": {
+            "samples": 450,
+            "p50": 8.026979005080648,
+            "p95": 11.303689543274231,
+            "p99": 13.28942217369331
+          },
+          "end_to_end_ms": {
+            "samples": 450,
+            "p50": 21.9615,
+            "p95": 111.7087,
+            "p99": 114.87759
+          },
+          "delivery_delay_ms": {
+            "samples": 450,
+            "p50": 12.215500000000002,
+            "p95": 101.99545,
+            "p99": 105.8535
+          },
+          "publish_confirm_ms": {
+            "samples": 500,
+            "p50": 0.6454374961322173,
+            "p95": 1.3045229075942189,
+            "p99": 3.357039832335424
+          },
+          "producer_checkpoint_ms": {
+            "samples": 500,
+            "p50": 1.0401665058452636,
+            "p95": 2.0593833454768173,
+            "p99": 2.8908262494951473
+          },
+          "replay_lag_ms": {
+            "samples": 500,
+            "p50": 2.40820950421039,
+            "p95": 5.119632548303343,
+            "p99": 13.804635498963691
+          }
+        },
+        "measured_scoring_attempts": 500,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 500,
+        "duplicate_deliveries_with_telemetry": 0,
+        "retry_events_with_telemetry": 0,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": 100.0,
+        "admitted_rate": 100.0996792606077,
+        "processed_rate": 100.05871445364139,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+        "architecture": "aarch64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 462,
+          "duplicates": 0,
+          "queue_ready": 0,
+          "heartbeat_at": "2026-12-06T09:37:25.895025+00:00",
+          "heartbeat_epoch": 1796549845.8950276,
+          "pid": 307,
+          "peak_ram_mib": 157.2265625,
+          "cpu_seconds": 4.855099
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    },
+    "broker-restart": {
+      "report": {
+        "run_id": "broker-restart",
+        "producer_complete": true,
+        "checkpoint": 4430,
+        "total": 4430,
+        "pending": 0,
+        "scored": 4422,
+        "scored_degraded": 8,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "fixed",
+            "queue_bytes": 67108864,
+            "rate": 100.0,
+            "speed": 10000.0
+          },
+          "run_id": "broker-restart",
+          "schema_version": 1,
+          "source_sha256": "3174f7b50fad612fbb3a52da7bb48f5746154d9fd6e123631cda5b2e6f221483",
+          "total_records": 4430
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 4380,
+            "p50": 0.11597901175264269,
+            "p95": 0.38758365844842063,
+            "p99": 0.5686879972927272
+          },
+          "feature_transform_ms": {
+            "samples": 4380,
+            "p50": 7.451999990735203,
+            "p95": 10.088697914034128,
+            "p99": 11.940960013598673
+          },
+          "predict_ms": {
+            "samples": 4380,
+            "p50": 0.16891700215637684,
+            "p95": 0.22754818346584219,
+            "p99": 0.29916375788161537
+          },
+          "persist_ms": {
+            "samples": 4380,
+            "p50": 1.4053334889467806,
+            "p95": 2.7162437399965715,
+            "p99": 3.78351942403242
+          },
+          "worker_ms": {
+            "samples": 4380,
+            "p50": 9.36104150605388,
+            "p95": 13.041366326797288,
+            "p99": 15.610044322675098
+          },
+          "end_to_end_ms": {
+            "samples": 4380,
+            "p50": 3265.6455000000005,
+            "p95": 4724.08885,
+            "p99": 4901.10189
+          },
+          "delivery_delay_ms": {
+            "samples": 4380,
+            "p50": 3255.5945,
+            "p95": 4713.558250000001,
+            "p99": 4891.38872
+          },
+          "publish_confirm_ms": {
+            "samples": 4430,
+            "p50": 0.7418540044454858,
+            "p95": 2.458306106564124,
+            "p99": 4.609919063514101
+          },
+          "producer_checkpoint_ms": {
+            "samples": 4430,
+            "p50": 1.2854585074819624,
+            "p95": 2.444724692031741,
+            "p99": 3.2963612503954214
+          },
+          "replay_lag_ms": {
+            "samples": 4430,
+            "p50": 2.549557510064915,
+            "p95": 1200.9489290067008,
+            "p99": 2743.2812249113344
+          }
+        },
+        "measured_scoring_attempts": 4430,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 4431,
+        "duplicate_deliveries_with_telemetry": 1,
+        "retry_events_with_telemetry": 2,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": 100.0,
+        "admitted_rate": 99.99694591720484,
+        "processed_rate": 90.068383047455,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+        "architecture": "aarch64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 4431,
+          "duplicates": 1,
+          "queue_ready": 0,
+          "heartbeat_at": "2026-12-06T09:38:25.588826+00:00",
+          "heartbeat_epoch": 1796549905.5888822,
+          "pid": 217,
+          "peak_ram_mib": 158.9921875,
+          "cpu_seconds": 39.834633
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    },
+    "amd64-small": {
+      "report": {
+        "run_id": "amd64-small",
+        "producer_complete": true,
+        "checkpoint": 200,
+        "total": 200,
+        "pending": 0,
+        "scored": 200,
+        "scored_degraded": 0,
+        "rejected": 0,
+        "run_manifest": {
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "replay_config": {
+            "burst_interval": 1.0,
+            "burst_size": 100,
+            "limits": {
+              "message_bytes": 1048576,
+              "permissions_chars": 4096,
+              "sensor_bytes": 262144,
+              "ua_chars": 512
+            },
+            "mode": "fixed",
+            "queue_bytes": 67108864,
+            "rate": 50.0,
+            "speed": 10000.0
+          },
+          "run_id": "amd64-small",
+          "schema_version": 1,
+          "source_sha256": "33de8969a846ab3b44d23686b4305b8491aac377de9bc0e5f23fe195e272dd58",
+          "total_records": 200
+        },
+        "latency_ms": {
+          "parse_validate_ms": {
+            "samples": 150,
+            "p50": 0.974749491433613,
+            "p95": 1.5723518954473539,
+            "p99": 3.2124879205366574
+          },
+          "feature_transform_ms": {
+            "samples": 150,
+            "p50": 106.26858299656305,
+            "p95": 129.85951456357722,
+            "p99": 181.07468658417918
+          },
+          "predict_ms": {
+            "samples": 150,
+            "p50": 1.9473540014587343,
+            "p95": 2.5431919973925674,
+            "p99": 3.376766585279256
+          },
+          "persist_ms": {
+            "samples": 150,
+            "p50": 2.898166494560428,
+            "p95": 6.5830187551909916,
+            "p99": 37.01537065877323
+          },
+          "worker_ms": {
+            "samples": 150,
+            "p50": 112.90116699819919,
+            "p95": 140.8454185759182,
+            "p99": 198.35334143950598
+          },
+          "end_to_end_ms": {
+            "samples": 150,
+            "p50": 13461.4185,
+            "p95": 20201.4724,
+            "p99": 20608.950569999997
+          },
+          "delivery_delay_ms": {
+            "samples": 150,
+            "p50": 13339.731,
+            "p95": 20109.7925,
+            "p99": 20525.06786
+          },
+          "publish_confirm_ms": {
+            "samples": 200,
+            "p50": 3.36485450679902,
+            "p95": 5.0770544985425605,
+            "p99": 6.699257598665924
+          },
+          "producer_checkpoint_ms": {
+            "samples": 200,
+            "p50": 2.624020489747636,
+            "p95": 4.120288164995145,
+            "p99": 5.339069268957237
+          },
+          "replay_lag_ms": {
+            "samples": 200,
+            "p50": 3.207168003427796,
+            "p95": 6.249683357600578,
+            "p99": 8.32747970300261
+          }
+        },
+        "measured_scoring_attempts": 200,
+        "warmup_samples_excluded": 50,
+        "received_attempts_with_telemetry": 200,
+        "duplicate_deliveries_with_telemetry": 0,
+        "retry_events_with_telemetry": 0,
+        "oldest_admitted_unfinished_age_ms": 0,
+        "offered_rate_requested": 50.0,
+        "admitted_rate": 50.00528805921226,
+        "processed_rate": 8.112271238007223,
+        "telemetry_note": "Timings are best effort; durable counts come from SQLite. Worker resource data is a heartbeat snapshot."
+      },
+      "runtime": {
+        "python": "3.12.13",
+        "platform": "Linux-6.12.76-linuxkit-x86_64-with-glibc2.36",
+        "architecture": "x86_64",
+        "sqlite": "3.40.1",
+        "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+        "app_image": "local",
+        "rabbitmq_image": "unknown",
+        "python_base_image": "local",
+        "dependencies": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "aio-pika": "9.5.8"
+        },
+        "worker_resource_snapshot": {
+          "state": "READY",
+          "model_sha256": "84289ee3fc2c1e1a769ae4390675e154bec90d252b9e5097d4591b0aa8f64349",
+          "error": null,
+          "processed_attempts": 200,
+          "duplicates": 0,
+          "queue_ready": 0,
+          "heartbeat_at": "2026-12-06T09:38:30.722586+00:00",
+          "heartbeat_epoch": 1796549910.7228189,
+          "pid": 340,
+          "peak_ram_mib": 295.05859375,
+          "cpu_seconds": 37.286463
+        },
+        "cpu_quota": null,
+        "memory_limit": null
+      }
+    }
+  }
+}

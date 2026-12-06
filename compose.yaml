@@ -1,0 +1,85 @@
+name: ${COMPOSE_PROJECT_NAME:-session-scoring}
+
+x-app: &app
+  image: ${APP_IMAGE:-session-scoring:local}
+  build: .
+  init: true
+  env_file: .env
+  environment: &app-env
+    SESSION_SCORING_ROOT: /app
+    STATE_DIR: state
+    OUTPUT_DIR: outputs
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
+    RABBITMQ_IMAGE: rabbitmq:4.2.1-alpine@sha256:3b083ad0dce914e61c0b1984bf18a4f805fd1bf1206aac209e3ea48ce725549e
+  volumes:
+    - ./sessions_train.csv:/app/sessions_train.csv:ro
+    - ./stream_sessions.csv:/app/stream_sessions.csv:ro
+    - ./artifacts:/app/artifacts:ro
+    - app_state:/app/state
+    - ./outputs:/app/outputs
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.2.1-alpine@sha256:3b083ad0dce914e61c0b1984bf18a4f805fd1bf1206aac209e3ea48ce725549e
+    hostname: rabbitmq
+    restart: unless-stopped
+    cpus: ${BROKER_CPUS:-1.0}
+    mem_limit: ${BROKER_MEMORY:-1g}
+    environment:
+      RABBITMQ_DEFAULT_USER: ${MQ_USER:-session_demo}
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:-session_demo_password}
+      MQ_MEMORY_WATERMARK: ${MQ_MEMORY_WATERMARK:-512MiB}
+      MQ_PORT: ${MQ_PORT:-5672}
+    volumes:
+      - broker_data:/var/lib/rabbitmq
+      - ./config/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    logging: *logging
+
+  worker:
+    <<: *app
+    command: [worker]
+    restart: unless-stopped
+    cpus: ${WORKER_CPUS:-0.75}
+    mem_limit: ${WORKER_MEMORY:-512m}
+    stop_grace_period: 35s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -B, -m, session_scoring.cli, health]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  producer:
+    <<: *app
+    profiles: [tools]
+    command: [replay]
+    cpus: ${PRODUCER_CPUS:-0.25}
+    mem_limit: ${PRODUCER_MEMORY:-128m}
+    stop_grace_period: 35s
+
+  tools:
+    <<: *app
+    profiles: [tools]
+    command: [check]
+    cpus: "0.25"
+    mem_limit: 512m
+
+volumes:
+  broker_data:
+  app_state:
