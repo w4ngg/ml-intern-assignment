@@ -6,7 +6,7 @@ CPU pipeline using a pretrained artifact: **CSV replay → RabbitMQ → one scor
 
 The host needs a shell, `make`, internet, a running Docker Engine/Docker Desktop, and a Compose plugin supporting `up --wait`. Python and a JDK are not required on the host. If Docker is not installed, follow the [prerequisites](docs/PREREQUISITES.md) first. The initial Compose budget is 2 CPU quota in a Docker environment with 4 GiB RAM; this is a target configuration, not a certified minimum.
 
-From the project root of a fresh checkout, run these commands in order:
+On Ubuntu, complete the [Docker user-access setup](docs/PREREQUISITES.md#ubuntu-user-access) first so Docker commands work without `sudo`. From the project root of a fresh checkout, run these commands in order and stop if any command fails:
 
 ```sh
 docker version
@@ -73,10 +73,14 @@ When changing broker RAM, keep `MQ_MEMORY_WATERMARK` below `BROKER_MEMORY`. CSVs
 
 More detail information at [Streaming Spec](docs/STREAMING_SPEC.md)
 ## Model and feature engineering
-The inference pipeline operates under a **stateless assumption**, scoring each session independently from its own payload and the in-memory model artifact without querying historical account activity. This design keeps inference latency low, avoids training–serving skew from time-windowed aggregations, and enables seamless horizontal scaling across RabbitMQ competing consumers since workers share no memory and messages require no strict ordering.
+### Stateless scoring design
+For this assignment, scoring is designed to be **stateless**: each session is scored using its own payload and the fitted model, without retaining or querying account history. Training and inference share the same parser and fitted preprocessing. Scores do not depend on session processing order, allowing scoring work to be distributed across workers. The current deployment uses one worker and a single SQLite writer; adding workers requires reviewing sink concurrency and separating each worker's health and telemetry state.
 
-The deliberate trade-off is that the model is blind to **stateful fraud signals**: it cannot detect velocity attacks (such as an account firing dozens of individually normal-looking sessions within minutes), sudden behavioral drift relative to a user's historical baseline (e.g., an abrupt change in `client_ua`, `granted_permissions`, or session cadence), or duplicate `session_id` deliveries under RabbitMQ's at-least-once guarantee. Capturing these patterns in production would require introducing an online feature store (e.g., Redis) or a stateful stream processor alongside key-partitioned routing by `account_id`, trading simplicity and minimal latency for richer temporal context.
+The trade-off is that the model does not compute **cross-session features**, such as the number of sessions an account generates within a short window or changes in client versions and permissions relative to that account's history. Adding these signals would require an account-level state store, rules for event ordering and late arrivals, and consistent feature computation during training and serving.
 
+Statelessness applies to scoring. **The infrastructure remains stateful**: RabbitMQ retains pending messages, producer checkpoints support replay recovery, and persisted outcomes support reconciliation and deduplication.
+
+### Model and Feature Processing
 The current artifact contains **Logistic Regression, C=0.01, class_weight=balanced**, with all fitted preprocessing. `account_id` is used only for account-based splitting, not as a feature. `session_id` identifies outputs. Features include:
 
 - `event_ts`: UTC daily and weekly cycles; invalid timestamps become missing and are not replaced with the current time.
@@ -85,11 +89,36 @@ The current artifact contains **Logistic Regression, C=0.01, class_weight=balanc
 - `client_ua`: normalization and major/minor/patch extraction, without duplicating OS/channel columns.
 - Numeric/categorical snapshot fields: fitted imputers and encoders; unseen categories follow the fitted encoder's policy. Missing sensor consistency uses a fitted regressor; other missing numeric values use fitted medians.
 
+Observed `sensor_consistency` averages about 0.21 for suspicious sessions and 0.81 for normal sessions, which could be huge signal for scoring. I estimate missing values using `HistGradientBoostingRegressor`, fitted on observed training values and other numeric features, without `label`. Predictions are clipped to [0, 1].
+
+`battery_level` and remaining missing numeric features use training medians. `sensor_consistency_missing` and `battery_level_missing` preserve missingness before imputation. Invalid timestamps and numeric fields become missing with quality flags.
+
+Logistic Regression uses `StandardScaler` for numeric features. The three categorical columns use `OneHotEncoder(handle_unknown="ignore")`. All learned preprocessing is fitted within each training fold and reused during inference.
+
+### Metrics, training and evaluation
 Average Precision (AP) is the primary metric because suspicious sessions make up only about 4.2% of the training data; it summarizes precision and recall across decision thresholds. Class-1 recall measures how many suspicious sessions are detected, while class-1 precision measures how many flagged sessions are actually suspicious. Reporting both at the reference threshold shows the trade-off between missed suspicious sessions and false alerts.
 
 Development CV and internal test are split by account to reflect unseen stream accounts. Average Precision selects the model; at the reference threshold of 0.5, internal test before full refit produced **AP 0.8863, class-1 precision 0.5045, and class-1 recall 0.9339**. Full-dataset EDA preceded holdout creation, so this is not a completely blind test. The final artifact was refitted on all training data; these metrics belong to the evaluation checkpoint before full refit. Risk scores are uncalibrated and should not automatically be interpreted as real-world risk probabilities.
 
+After evaluation, `notebooks/training.ipynb` refits the complete pipeline on all labelled training sessions and exports `artifacts/model.joblib`, `artifacts/manifest.json`, and `artifacts/smoke_input.json`. These files are committed with the shared parser modules. The Docker image includes the artifacts, and Compose mounts the repository's `artifacts/` directory read-only. Before accepting messages, the worker loads the pipeline, validates model/source checksums and runtime/schema compatibility, and runs the smoke prediction. It then keeps the validated pipeline in memory for scoring. Streaming startup and replay do not retrain the model or preprocessing.
+
+Top 3 features for risk scoring are : `sensor_consistency`, `handshack_ms`, `retry_count`. More detail in [Interpretability](notebooks/top_features.ipynb)
+
 Details: [training notebook](notebooks/training.ipynb), [manifest](artifacts/manifest.json), and [technical notes](docs/technical_docs.md). Scoring assumes the supplied snapshot fields are already available; whole-session statistics would not yet exist if intervention were needed at session start.
+
+### Expected performance on unseen data
+For unseen accounts drawn from a similar distribution, I would expect broadly comparable ranking performance to the account-held-out evaluation. Development cross-validation achieved a mean AP of 0.9053, and the internal test achieved AP 0.8863. At the reference threshold of 0.5, internal-test recall was 0.9339 and precision was 0.5045, indicating high detection coverage with a substantial false-alert burden.
+
+I would use these results as provisional benchmarks rather than guarantees. They describe evaluation before full refit; performance of the delivered artifact on the unlabelled stream cannot be measured without its labels. Changes in class prevalence, client versions, sensor availability, or feature relationships could change these metrics.
+
+### What I am least confident about
+I am least confident that the measured performance will remain stable under distribution shift. Full-dataset EDA preceded holdout creation, and earlier configurations were also evaluated on that holdout, so the results may be optimistic. The internal test also contains only 27 accounts and 121 positive sessions, and account-based splitting does not separately test future temporal drift.
+
+A particular concern is whether the strong relationship between sensor_consistency and the label remains valid in new data. Recovering missing or malformed fields keeps scoring operational, but does not establish prediction quality on those records. My next validation would use a new, untouched labelled dataset, including later sessions, and evaluate performance across missing-data and client-version groups before selecting a business threshold.
+
+Also, I lack confidence in predictions for sessions where highly influential features, such as sensor_consistency, handshake_ms, or retry_count, are missing or malformed. Imputation allows scoring to continue, but may remove information that distinguishes suspicious from normal sessions. Missing indicators and quality flags expose these conditions without quantifying prediction uncertainty. Since stream labels are unavailable, I have not verified performance on these affected sessions. I would assess robustness by masking or corrupting these features in labelled held-out data and comparing ranking performance, precision, recall, and score changes against the original inputs.
+
+Furthermore, I am uncertain whether a stateless design captures enough account context. Six accounts contain 583 of the 646 positive training sessions (about 90%), suggesting that persistent account behavior may be important. A stateful design could improve detection by combining current observations with historical network, client, permission, and sensor patterns. This concentration also limits positive-account diversity, so it does not establish that stateful features will generalize better. I would compare this extension with the baseline using unseen-account and chronological evaluation, including cold starts and the cost of maintaining state, following the [stateful draft plan](docs/STATEFUL_DRAFT_PLAN.md).
 
 ## Pipeline, durability, and failures
 
@@ -137,10 +166,16 @@ Each `outputs/<run_id>/` contains scores, rejected records, reports, runtime met
 
 Measured results and environment limitations are in [STREAMING_VALIDATION.md](reports/STREAMING_VALIDATION.md). Targets of predict p95 <5 ms, worker p95 <25 ms, and E2E p95 <500 ms at 100 records/s are benchmark goals, not guaranteed latency on every machine. Repeat validation under the actual Compose quotas before claiming a minimum configuration.
 
+In the fixed 100 records/s run on Mac M4 base, mean stage times were 0.15 ms for parsing/validation, 6.97 ms for feature processing, 0.14 ms for prediction, and 1.60 ms for persistence per session. Feature processing was the slowest stage, accounting for about 78% of worker processing time. I would profile its substeps, reduce per-record DataFrame creation and copying, and test small batches with a bounded wait while preserving score parity.
+
 ## Trade-offs and scaling
 
 RabbitMQ fits per-session scoring jobs and ACK/redelivery tests within this assignment. A single-node classic queue keeps setup small but has no replication; an intact volume supports restart recovery, not protection against disk/host loss. SQLite simplifies the demo but has one writer. Both choices need reconsideration for HA or multiple writers.
 
-As volume grows, measure stage bottlenecks first. Stateless scoring permits more workers, alongside sink changes or batched writes. If the broker becomes the bottleneck, split queues or consider Streams. Kafka is worth considering for retention/replay and multiple independent consumers. Production needs HA/backup, credential management, alerting, retention, artifact rollout/rollback, and feedback labels to monitor model quality.
+At **100x the input volume**, I would first run sustained load tests and measure stage latency, queue backlog, CPU, memory, and storage throughput. I would then add worker capacity where scoring is the bottleneck and replace the single-writer SQLite sink with storage designed for concurrent writers, or use a dedicated writer with batched commits if measurements justify it. Each worker would need independent health and telemetry state, while result writes would retain idempotency. Broker capacity would be measured separately. Kafka would be considered if retained event replay or multiple independent consumer groups became requirements. A 100x increase in load is not a claim that the current deployment can sustain it.
+
+With more time, I would complete fresh-checkout Compose validation, automate it in CI, and run longer overload and recovery tests. I would also prototype stateful scoring and benchmark latency optimizations across parsing, history access, feature processing, prediction, and persistence. Before production, I would add high availability for broker and storage, tested backups, credential management, centralized monitoring and alerting, retention policies, and versioned artifact rollout/rollback. Feedback labels would support monitoring of model quality and changes in the incoming data.
+
+
 
 Repository layout: [AGENT.md](AGENT.md). Historical timestamp notebooks with missing dependencies are in [archive](notebooks/archive/README.md). Training is reproduced separately through notebooks and `requirements.lock`; runtime uses `requirements-runtime.lock` to avoid installing Jupyter/XGBoost/CUDA for the current sklearn artifact.
