@@ -17,11 +17,24 @@ Complete Docker Desktop's first-run setup, wait for the engine to become ready, 
 
 ## Ubuntu
 
-On a fresh Ubuntu machine, use the [Docker apt repository](https://docs.docker.com/engine/install/ubuntu/):
+On a fresh Ubuntu machine, including an Ubuntu guest in VirtualBox, install Docker Engine from the [Docker apt repository](https://docs.docker.com/engine/install/ubuntu/).
+
+First, run this command on its own, enter your password if prompted, and wait for the shell prompt to return:
 
 ```sh
-sudo apt update
-sudo apt install -y ca-certificates curl
+sudo -v
+```
+
+Then paste the entire block below, including both `DOCKER_SETUP` lines, and press Enter if needed. It saves the commands in a temporary script before executing them. This avoids losing later commands when `sudo` or a child process reads terminal input during a multiline paste.
+
+```sh
+docker_setup_script="$(mktemp)"
+cat > "$docker_setup_script" <<'DOCKER_SETUP'
+#!/usr/bin/env bash
+set -euo pipefail
+
+sudo apt-get update </dev/null
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl </dev/null
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -33,12 +46,19 @@ Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo apt-get update </dev/null
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin </dev/null
 sudo systemctl enable --now docker
+sudo docker version </dev/null
+sudo docker compose version </dev/null
+sudo docker run --rm hello-world </dev/null
+DOCKER_SETUP
+bash "$docker_setup_script"
 ```
 
-If your account cannot access the daemon, run Make commands with `sudo make ...` or configure Docker permissions using the official post-install instructions. Use the same user and Compose project for the entire command sequence.
+Wait for the script to finish. Messages such as `Unpacking curl`, `Setting up curl`, and `Processing triggers for man-db` are normal package-installation output. The script should continue through Docker installation and the `hello-world` container check. It stops at the first command that fails; resolve the displayed error before rerunning `bash "$docker_setup_script"` in the same terminal.
+
+If your account cannot access the daemon, run Docker checks and Make commands with `sudo` or configure Docker permissions using the official [post-install instructions](https://docs.docker.com/engine/install/linux-postinstall/). Use the same user and Compose project for the entire command sequence.
 
 ## Windows
 
